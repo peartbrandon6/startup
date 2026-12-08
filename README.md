@@ -136,4 +136,4 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Frontend makes WebSocket connection** - Created Websocket request for the chat clientside that opens connection for very quick communication with server. It listens for the server to update the messages from other people. When the client sends a message it sends it through the websocket. The websocket connection will close when the tab is left.
 - [x] **Data sent over WebSocket connection** - The messages are sent over WebSocket. If someone is offline when the messages are sent, they will be updated when the make the connection on their client.
 - [x] **WebSocket data displayed** - The WebSocket data is displayed in the chat.
-- [x] **Application is fully functional** - 
+- [x] **Application is fully functional** - Everything works correctly and all the ideas I wanted for the website have been implemented.

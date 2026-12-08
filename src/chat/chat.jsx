@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './chat.css';
 
+const HEARTBEAT_INTERVAL_MS = 30_000;
+
 export function Chat() {
   const [messages, setMessages] = useState([]);
   const [messageText, setMessageText] = useState('');
@@ -14,16 +16,24 @@ export function Chat() {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const socket = new WebSocket(`${protocol}//${window.location.host}/api/chat`);
     socketRef.current = socket;
+    let heartbeatInterval;
 
     socket.addEventListener('open', () => {
       setConnected(true);
       setError('');
+      heartbeatInterval = window.setInterval(() => {
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify({ type: 'ping' }));
+        }
+      }, HEARTBEAT_INTERVAL_MS);
     });
     socket.addEventListener('message', (event) => {
       try {
         const response = JSON.parse(event.data);
         if (response.type === 'history' && Array.isArray(response.messages)) {
           setMessages(response.messages);
+        } else if (response.type === 'pong') {
+          return;
         } else if (response.type === 'message' && response.message) {
           setMessages((currentMessages) =>
             currentMessages.some((message) => message.id === response.message.id)
@@ -43,9 +53,11 @@ export function Chat() {
     });
     socket.addEventListener('close', () => {
       setConnected(false);
+      window.clearInterval(heartbeatInterval);
     });
 
     return () => {
+      window.clearInterval(heartbeatInterval);
       socket.close();
       socketRef.current = null;
     };

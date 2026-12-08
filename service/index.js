@@ -20,6 +20,8 @@ const {
 const app = express();
 const apiRouter = express.Router();
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
+const HEARTBEAT_INTERVAL_MS = 30_000;
+const HEARTBEAT_TIMEOUT_MS = HEARTBEAT_INTERVAL_MS * 2;
 let chatServer;
 const chatDatabase = {
   messages: [],
@@ -276,6 +278,19 @@ chatServer.on('connection', async (socket, request) => {
     return;
   }
 
+  let heartbeatTimeout;
+  function resetHeartbeatTimeout() {
+    clearTimeout(heartbeatTimeout);
+    heartbeatTimeout = setTimeout(() => {
+      socket.terminate();
+    }, HEARTBEAT_TIMEOUT_MS);
+  }
+
+  resetHeartbeatTimeout();
+  socket.on('close', () => {
+    clearTimeout(heartbeatTimeout);
+  });
+
   socket.send(JSON.stringify({
     type: 'history',
     messages: await chatDatabase.getMessages(),
@@ -306,6 +321,12 @@ chatServer.on('connection', async (socket, request) => {
 
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       socket.send(JSON.stringify({ type: 'error', msg: 'Message must be a JSON object' }));
+      return;
+    }
+
+    if (request.type === 'ping') {
+      resetHeartbeatTimeout();
+      socket.send(JSON.stringify({ type: 'pong' }));
       return;
     }
 
