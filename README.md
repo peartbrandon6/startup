@@ -134,6 +134,6 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
 - [x] **Backend listens for WebSocket connection** - created Websocket hub that can connect to multiple clients. When one person sends a message, it will also send the message to every other websocket connection that is currently active. Connections will close automatically when the user leaves.
 - [x] **Frontend makes WebSocket connection** - Created Websocket request for the chat clientside that opens connection for very quick communication with server. It listens for the server to update the messages from other people. When the client sends a message it sends it through the websocket. The websocket connection will close when the tab is left.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] **Data sent over WebSocket connection** - The messages are sent over WebSocket. If someone is offline when the messages are sent, they will be updated when the make the connection on their client.
+- [x] **WebSocket data displayed** - The WebSocket data is displayed in the chat.
+- [x] **Application is fully functional** - 
